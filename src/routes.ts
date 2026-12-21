@@ -54,7 +54,7 @@ routes({
   'GET /api/best-times': ({ query }) => {
     const ids = [me(), ...(query.guests ?? '').split(',').filter(Boolean)]
     const rows = read<Availability[]>('availability')
-    return { suggestions: bestTimes(ids.map(id => rows.find(r => r.user_id === id) ?? {}), Math.max(1, Number(query.duration) || 4)) }
+    return { suggestions: bestTimes(ids.map(id => { const who = people().find(p => p.id === id); return { ...(rows.find(r => r.user_id === id) ?? {}), name: who?.name, timezone: who?.timezone } }), Math.max(1, Number(query.duration) || 4)) }
   },
 
   'GET /api/events': ({ query }) => ({ events: read<Event[]>('events').filter(e => e.user_id === me() && inMonth(e.date, query.month)) }),

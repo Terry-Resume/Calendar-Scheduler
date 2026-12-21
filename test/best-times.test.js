@@ -14,3 +14,14 @@ test('someone busy for part of the meeting does not count', () => {
   assert.equal(best.availableCount, 1)
 })
 test('nobody free means no suggestions', () => assert.deepEqual(bestTimes([{ available_slots: [] }], 4), []))
+test('a guest in Europe is flagged when the meeting is outside their working day', () => {
+  const [best] = bestTimes([{ available_slots: slots(0, 9, 12), timezone: 'PST' }, { name: 'Tomas', available_slots: slots(0, 9, 12), timezone: 'CET' }], 4)
+  assert.equal(best.offHours.length, 1)
+  assert.equal(best.offHours[0].local, '6pm CET')
+})
+test('among equally free times, the one inside everyone’s working day ranks first', () => {
+  const both = [...slots(0, 7, 8), ...slots(0, 11, 12)]
+  const [best] = bestTimes([{ available_slots: both, timezone: 'PST' }, { name: 'Tomas', available_slots: both, timezone: 'CET' }], 4)
+  assert.equal(best.label, 'Mon 7am to 8am')
+  assert.equal(best.offHours.length, 0)
+})

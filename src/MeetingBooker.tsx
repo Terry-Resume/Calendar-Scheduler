@@ -12,6 +12,7 @@ interface Member {
 }
 
 interface Suggestion {
+  offHours?: { name: string; zone: string; local: string }[]
   dayName: string
   day: number
   startHour: number
@@ -257,13 +258,20 @@ export default function MeetingBooker({ onCreated, onCancel, initialDate }: Prop
                       textAlign: 'left',
                     }}
                   >
-                    <span style={{ fontWeight: 600, fontSize: '14px', color: '#1B2340' }}>{s.label}</span>
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <span style={{ fontWeight: 600, fontSize: '14px', color: '#1B2340' }}>{s.label}</span>
+                      <span style={{ fontSize: '12px', color: s.offHours?.length ? '#7A4B00' : '#5F6986' }}>
+                        {s.offHours?.length
+                          ? `Outside the working day for ${s.offHours.map(o => `${o.name.split(' ')[0]} (${o.local})`).join(', ')}`
+                          : 'Inside everyone’s 8am to 6pm'}
+                      </span>
+                    </span>
                     <span style={{ fontSize: '13px', color: '#1C6B3A', fontWeight: 600, marginLeft: '0.5rem', flexShrink: 0 }}>
                       {s.availableCount}/{s.totalMembers} free
                     </span>
                   </button>
                 ))}
-                <p style={{ fontSize: '13px', color: '#5F6986', marginTop: '2px' }}>Click a suggestion to apply it to the time fields above.</p>
+                <p style={{ fontSize: '13px', color: '#5F6986', marginTop: '2px' }}>Times are studio time (Pacific). Guests’ local times use standard time. Click a suggestion to apply it.</p>
               </div>
             ) : !loadingSugg && (
               <p style={{ fontSize: '13px', color: '#5F6986' }}>
